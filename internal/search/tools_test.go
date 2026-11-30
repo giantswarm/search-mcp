@@ -15,9 +15,12 @@ import (
 	"time"
 
 	"github.com/giantswarm/mcp-toolkit/tooldesc"
+
+	tooldescmcpgo "github.com/giantswarm/mcp-toolkit/tooldesc/mcpgo"
 	"github.com/giantswarm/mcp-toolkit/tooldesc/tooldesctest"
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
+	"github.com/stretchr/testify/require"
 
 	"github.com/giantswarm/search-mcp/internal/auth"
 	"github.com/giantswarm/search-mcp/internal/auth/authtest"
@@ -52,7 +55,7 @@ var (
 
 func TestToolDescriptions(t *testing.T) {
 	for name, s := range map[string]*server.MCPServer{"with sign-in": signInServer(), "stdio": stdioServer(), "HTTP": httpServer()} {
-		if err := tooldesc.CheckServer(s, tooldesc.DefaultBudget); err != nil {
+		if err := tooldescmcpgo.CheckServer(s, tooldesc.DefaultBudget); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -64,11 +67,11 @@ func TestToolsDocIsCurrent(t *testing.T) {
 		public = append(public, name)
 	}
 	sort.Strings(public)
-	tooldesctest.AssertServerDoc(t, signInServer(),
-		"# Tools\n\nGenerated from the registered tools (`make tools-doc`) of a server with sign-in configured. "+
-			"Without sign-in configured, `search`'s description leaves out the intranet; over HTTP without OAuth or forwarded tokens "+
-			"only these are offered: `"+strings.Join(public, "`, `")+"`.",
-		"../../docs/tools.md")
+	page, err := tooldescmcpgo.RenderServerDoc(signInServer(), "# Tools\n\nGenerated from the registered tools (`make tools-doc`) of a server with sign-in configured. "+
+		"Without sign-in configured, `search`'s description leaves out the intranet; over HTTP without OAuth or forwarded tokens "+
+		"only these are offered: `"+strings.Join(public, "`, `")+"`.")
+	require.NoError(t, err)
+	tooldesctest.AssertDocFile(t, "../../docs/tools.md", page)
 }
 
 // The docs page shows search as a server with sign-in configured describes it;

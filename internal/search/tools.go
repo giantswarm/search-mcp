@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/giantswarm/mcp-toolkit/tooldesc"
+	tooldescmcpgo "github.com/giantswarm/mcp-toolkit/tooldesc/mcpgo"
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
@@ -203,7 +203,7 @@ func RegisterTools(s *server.MCPServer, client *Client, authMgr auth.AuthManager
 		sources = "docs, release notes, handbook, blog posts and, when signed in, the intranet"
 		searchDetails = "Without sign-in, intranet results are left out and the answer says why. " + releaseNotesHint
 	}
-	s.AddTool(newTool("search", tooldesc.Describe(
+	s.AddTool(newTool("search", tooldescmcpgo.Describe(
 		"Search Giant Swarm "+sources+"; docs only: search_docs.",
 		searchDetails,
 	), searchInputSchema(map[string]interface{}{
@@ -215,7 +215,7 @@ func RegisterTools(s *server.MCPServer, client *Client, authMgr auth.AuthManager
 		paramBreadcrumbFilter: breadcrumbFilterParam(),
 	})), withLogging("search", optionalAuth(searchHandler(client), authMgr, forwarded)))
 
-	s.AddTool(newTool("search_docs", tooldesc.Describe(
+	s.AddTool(newTool("search_docs", tooldescmcpgo.Describe(
 		"Search only the public documentation at docs.giantswarm.io; for every other source, use search.",
 		releaseNotesHint,
 	), searchInputSchema(map[string]interface{}{
@@ -223,18 +223,18 @@ func RegisterTools(s *server.MCPServer, client *Client, authMgr auth.AuthManager
 	})), withLogging("search_docs", searchDocsHandler(client)))
 
 	if intranet {
-		s.AddTool(newTool("search_runbook", tooldesc.Describe(
+		s.AddTool(newTool("search_runbook", tooldescmcpgo.Describe(
 			"Find an operations runbook in the Giant Swarm intranet.",
 			"Requires sign-in.",
 		), searchInputSchema(nil)), withLogging("search_runbook", requireAuth(searchRunbookHandler(client), authMgr, forwarded, transport)))
 	}
 
-	s.AddTool(newTool("read_docs_url", tooldesc.Describe(
+	s.AddTool(newTool("read_docs_url", tooldescmcpgo.Describe(
 		"Read one documentation page of docs.giantswarm.io as Markdown; find it with search_docs or read_docs_index.",
 		"",
 	), urlInputSchema("A page on docs.giantswarm.io, e.g. https://docs.giantswarm.io/some-page/")), withLogging("read_docs_url", readDocsURLHandler(client)))
 
-	s.AddTool(newTool("read_docs_index", tooldesc.Describe(
+	s.AddTool(newTool("read_docs_index", tooldescmcpgo.Describe(
 		"List the documentation pages of docs.giantswarm.io (llms.txt) with title, description and link; no release notes.",
 		"All of it comes in one large answer: to find one page, search_docs is cheaper.",
 	), mcp.ToolInputSchema{
@@ -243,13 +243,13 @@ func RegisterTools(s *server.MCPServer, client *Client, authMgr auth.AuthManager
 		Required:   []string{},
 	}), withLogging("read_docs_index", readDocsIndexHandler(client)))
 
-	s.AddTool(newTool("read_handbook_url", tooldesc.Describe(
+	s.AddTool(newTool("read_handbook_url", tooldescmcpgo.Describe(
 		"Read one page of the public Giant Swarm handbook (handbook.giantswarm.io) as Markdown.",
 		"",
 	), urlInputSchema("A page on handbook.giantswarm.io, e.g. https://handbook.giantswarm.io/docs/some-page/")), withLogging("read_handbook_url", readHandbookURLHandler(client)))
 
 	if intranet {
-		s.AddTool(newTool("read_intranet_url", tooldesc.Describe(
+		s.AddTool(newTool("read_intranet_url", tooldescmcpgo.Describe(
 			"Fetch one page of the Giant Swarm intranet (intranet.giantswarm.io) as Markdown.",
 			"Requires sign-in.",
 		), urlInputSchema("A page on intranet.giantswarm.io, e.g. https://intranet.giantswarm.io/docs/some-page/")), withLogging("read_intranet_url", requireAuth(readIntranetURLHandler(client), authMgr, forwarded, transport)))

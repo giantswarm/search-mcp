@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/giantswarm/mcp-toolkit/brand"
+	brandmcpgo "github.com/giantswarm/mcp-toolkit/brand/mcpgo"
 	"github.com/mark3labs/mcp-go/server"
 
 	"github.com/giantswarm/pagekit"
@@ -80,7 +80,7 @@ func NewServer(config ServerConfig) (*Server, error) {
 		"giantswarm-search",
 		"0.1.0",
 		server.WithLogging(),
-		brand.WithGiantSwarmIcon(),
+		brandmcpgo.WithGiantSwarmIcon(),
 	)
 
 	// Create search client
