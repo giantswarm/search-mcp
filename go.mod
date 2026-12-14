@@ -9,7 +9,7 @@ require (
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/giantswarm/mcp-toolkit v0.21.1
-	github.com/giantswarm/pagekit v0.3.8
+	github.com/giantswarm/pagekit v0.4.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/mark3labs/mcp-go v1.9.0
 	github.com/prometheus/client_golang v1.25.0
