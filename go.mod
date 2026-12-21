@@ -8,7 +8,7 @@ require (
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.3
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/coreos/go-oidc/v3 v3.22.0
-	github.com/giantswarm/mcp-toolkit v0.23.6
+	github.com/giantswarm/mcp-toolkit v0.26.0
 	github.com/giantswarm/pagekit v0.4.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/mark3labs/mcp-go v1.10.0
