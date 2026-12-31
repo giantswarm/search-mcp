@@ -20,7 +20,7 @@ type Manager struct {
 	oauthConfig  *oauth2.Config
 	tokenManager *TokenManager
 	logger       *slog.Logger
-	stateStore   map[string]bool // Simple in-memory state validation
+	loginStates  *loginStateStore
 	deviceStore  *DeviceFlowStore
 }
 
@@ -69,7 +69,7 @@ func NewManager(config Config, logger *slog.Logger) (AuthManager, error) {
 		oauthConfig:  oauthConfig,
 		tokenManager: tokenManager,
 		logger:       logger,
-		stateStore:   make(map[string]bool),
+		loginStates:  newLoginStateStore(),
 		deviceStore:  deviceStore,
 	}, nil
 }
@@ -101,8 +101,7 @@ func (m *Manager) InitiateAuth(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("failed to generate state: %w", err)
 	}
 
-	// Store state for validation (in production, use secure session store)
-	m.stateStore[state] = true
+	m.loginStates.add(state)
 
 	// Generate authorization URL with PKCE
 	authURL := m.oauthConfig.AuthCodeURL(state,
@@ -119,16 +118,11 @@ func (m *Manager) InitiateAuth(ctx context.Context) (string, error) {
 
 // HandleCallback processes OAuth callback and exchanges code for tokens
 func (m *Manager) HandleCallback(ctx context.Context, code string, state string) error {
-	// Validate state
-	if !m.stateStore[state] {
-		return fmt.Errorf("invalid state parameter (possible CSRF attack)")
+	if !m.loginStates.consume(state) {
+		return fmt.Errorf("invalid or expired state parameter (possible CSRF attack)")
 	}
 
-	// Remove used state
-	delete(m.stateStore, state)
-
-	m.logger.Debug("exchanging authorization code for tokens",
-		"code", code[:10]+"...")
+	m.logger.Debug("exchanging authorization code for tokens")
 
 	// Exchange code for tokens
 	token, err := m.oauthConfig.Exchange(ctx, code)
